@@ -1,0 +1,100 @@
+Steg 1 - Identifiera entiteter
+
+-User
+-Message
+-Kommentarer
+-Profil
+-Ämnen/Taggar
+
+
+Steg 2 - Identifiera attribut
+
+User
+ - id
+ - användarnamn
+ - lösenord
+
+Message
+ - id
+ - text
+ - tidstämpel
+
+Kommentarer
+ - meddelande
+ - användare
+
+Profil
+ - (användare har en egen profilsida)
+ - profilbild
+ - kort beskrivning
+ - profil ska kunna uppdateras
+
+Ämnen/Taggar
+ - meddelande kan ha flera taggar
+ - taggar kan användas på flera meddelanden
+
+
+
+Steg 3 - Relation
+
+User 1-* Message
+User 1-1 Profil
+User 1-* Kommentarer
+
+Message 1-* Kommentarer
+Message *-* Ämnen/Taggar
+
+
+
+CREATE TABLE
+
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(20) NOT NULL,
+    password VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE messages (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    text TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    users_id INT,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE profile (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    image_url VARCHAR (500),
+    biography VARCHAR (500),
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);
+
+CREATE TABLE comments (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    text TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (message_id) REFERENCES message(id)
+);
+
+CREATE TABLE tags (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    tagname VARCHAR (100) NOT NULL
+);
+
+
+many-to-many
+kopplingstabellen behövs då den gör det möjligt att koppla flera taggar till
+ett meddelande och återanvända samma tagg på flera meddelanden
+
+CREATE TABLE message_tags (
+    message_id BIGINT NOT NULL,
+    tag_id BIGINT NOT NULL,
+    PRIMARY KEY (message_id, tag_id),
+    FOREIGN KEY (message_id) REFERENCES messages (id),
+    FOREIGN KEY (tag_id) REFERENCES tags(id)
+);
